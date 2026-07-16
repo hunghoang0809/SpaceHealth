@@ -1,0 +1,80 @@
+resources:
+  - key: main
+    path: static/app/build # Dashboard - Custom UI (React build output)
+  - key: admin
+    path: static/admin/build # Admin Config UI - Custom UI (React build output)
+
+modules:
+  confluence:spacePage:
+    - key: spacehealth-dashboard
+      resource: main
+      title: SpaceHealth Dashboard
+      route: dashboard
+      resolver:
+        function: spacehealth-resolver
+      # Custom UI thay vì UI Kit: bulk select checkbox, health score color coding động,
+      # scan progress animation - UI Kit không hỗ trợ (xem design mục 4.2)
+
+  confluence:spaceSettings:
+    - key: spacehealth-settings
+      resource: admin
+      title: SpaceHealth Settings
+      route: settings
+      resolver:
+        function: spacehealth-resolver # dùng chung function module với dashboard
+
+  scheduledTrigger:
+    - key: spacehealth-weekly-digest-trigger
+      function: sendWeeklyDigest
+      interval: week
+      # LƯU Ý: Forge scheduledTrigger không hỗ trợ cron - chỉ có interval enum
+      # (fiveMinute/hour/day/week). Design doc ghi 'cron: 0 2 * * 1' (2AM thứ Hai)
+      # không hợp lệ với manifest schema hiện tại. Muốn giờ chạy chính xác hơn,
+      # cần tự guard trong sendWeeklyDigest (so sánh ngày/giờ) - xử lý ở Phase 3 S8.1.
+
+  consumer:
+    - key: page-scan-queue-consumer
+      queue: page-scan-queue
+      function: processBatch
+
+  function:
+    # Function module duy nhất chứa TẤT CẢ resolver handlers mà frontend invoke() được.
+    # handler path tính từ src/, không lặp lại 'src/'.
+    - key: spacehealth-resolver
+      handler: resolvers/index.handler
+    # Queue consumer - triggered bởi @forge/events, không phải frontend.
+    - key: processBatch
+      handler: resolvers/processBatch.handler
+      timeoutSeconds: 900
+    # Scheduled trigger - triggered bởi cron/interval, không phải frontend.
+    - key: sendWeeklyDigest
+      handler: resolvers/sendWeeklyDigest.trigger
+
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/8780fc5f-007a-4699-872c-1472db463923
+
+permissions:
+  # LƯU Ý: design doc dùng tên scope classic (vd 'read:confluence-content.summary') nhưng
+  # API v2 (/wiki/api/v2/...) mà scan engine gọi yêu cầu scope granular tương ứng - forge lint
+  # xác nhận điều này khi chạy thật (permission-scope-required). Danh sách dưới đây map đúng
+  # 1-1 sang granular, giữ nguyên tập năng lực mà design mục 4.1 mô tả.
+  scopes:
+    - storage:app                # @forge/kvs - KVS và Custom Entity Store
+    - read:page:confluence       # List pages (API1) + đọc body ADF (API2)
+    - read:label:confluence      # Đọc labels (API3) - missingLabels detection
+    - read:space:confluence      # List spaces
+    - write:page:confluence      # Reassign owner (update page properties)
+    - delete:page:confluence     # Archive pages
+    - read:confluence-user       # GET /wiki/rest/api/user (v1, chưa có v2 - vẫn dùng scope
+                                  # classic, không phải granular 'read:user:confluence')
+    - read:content-details:confluence  # GET /wiki/rest/api/search/user - account picker
+                                        # typeahead cho reassign owner (T14.1.1)
+  external:
+    fetch:
+      backend:
+        - address: api.atlassian.com
+        - address: api.sendgrid.com       # Quyết định Phụ lục B câu 4 - đã chọn SendGrid

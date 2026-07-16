@@ -1,0 +1,11 @@
+{
+  "parserOptions": {
+    "sourceType": "module",
+    "ecmaVersion": 2023
+  },
+  "env": {
+    "node": true,
+    "jest": true
+  },
+  "rules": {}
+}
