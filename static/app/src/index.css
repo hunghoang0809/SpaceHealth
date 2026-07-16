@@ -812,7 +812,6 @@ body {
 
 .owner-name.deactivated {
   color: var(--color-danger);
-  text-decoration: line-through;
 }
 
 /* Footer item count */

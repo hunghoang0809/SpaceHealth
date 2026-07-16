@@ -149,26 +149,13 @@ export default function MentionTextArea({ value, onChange, placeholder, siteOrig
                   onMouseDown={(e) => e.preventDefault()}
                   className="mention-picker-item"
                 >
-                  {avatarUrl ? (
-                    <img src={avatarUrl} alt="" width={18} height={18} style={{ borderRadius: '50%' }} />
-                  ) : (
-                    <span
-                      style={{
-                        width: 18,
-                        height: 18,
-                        borderRadius: '50%',
-                        background: colorForName(user.accountId),
-                        color: '#fff',
-                        fontSize: 8,
-                        fontWeight: 700,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                    >
-                      {getInitials(user.displayName)}
-                    </span>
-                  )}
+                  <img
+                    src={avatarUrl || 'https://dac-static.atlassian.com/assets/images/default-avatar-48.png'}
+                    alt=""
+                    width={18}
+                    height={18}
+                    style={{ borderRadius: '50%' }}
+                  />
                   <span style={{ fontWeight: 500, color: '#172B4D' }}>{user.displayName}</span>
                 </div>
               );

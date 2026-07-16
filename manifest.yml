@@ -22,6 +22,8 @@ modules:
       route: settings
       resolver:
         function: spacehealth-resolver # dùng chung function module với dashboard
+      displayConditions:
+        hasSpacePermission: ADMINISTER
 
   scheduledTrigger:
     - key: spacehealth-weekly-digest-trigger

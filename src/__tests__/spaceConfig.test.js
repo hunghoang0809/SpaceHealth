@@ -27,6 +27,10 @@ jest.mock('@forge/kvs', () => ({
   WhereConditions: { beginsWith: (v) => v }
 }));
 
+jest.mock('../resolvers/permissions', () => ({
+  isSpaceAdmin: jest.fn().mockResolvedValue(true)
+}));
+
 const {
   getAdminConfig,
   updateConfig,

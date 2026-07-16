@@ -109,27 +109,13 @@ export default function UserPicker({ onSelect, disabled, siteOrigin }) {
                   }}
                   onMouseDown={(e) => e.preventDefault()}
                 >
-                  {avatarUrl ? (
-                    <img src={avatarUrl} alt="" width={20} height={20} style={{ borderRadius: '50%' }} />
-                  ) : (
-                    <span
-                      style={{
-                        width: 20,
-                        height: 20,
-                        borderRadius: '50%',
-                        background: colorForName(user.accountId),
-                        color: '#fff',
-                        fontSize: 9,
-                        fontWeight: 700,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0
-                      }}
-                    >
-                      {getInitials(user.displayName)}
-                    </span>
-                  )}
+                  <img
+                    src={avatarUrl || 'https://dac-static.atlassian.com/assets/images/default-avatar-48.png'}
+                    alt=""
+                    width={20}
+                    height={20}
+                    style={{ borderRadius: '50%' }}
+                  />
                   <span>{user.displayName}</span>
                 </div>
               );

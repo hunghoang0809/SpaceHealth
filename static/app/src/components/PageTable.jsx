@@ -64,20 +64,14 @@ function OwnerCell({ metadata, siteOrigin, onAssignClick, isSpaceAdmin }) {
   const statusText = metadata?.ownerActive === false ? 'Account deactivated' : metadata?.ownerActive === true ? 'Active' : 'Unknown status';
   const isDeactivated = metadata?.ownerActive === false;
 
+  // Sử dụng avatar mặc định của Atlassian làm fallback nếu không có avatarUrl
+  const finalAvatarUrl = avatarUrl || 'https://dac-static.atlassian.com/assets/images/default-avatar-48.png';
+
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 8 }}>
       {metadata?.ownerAccountId ? (
         <div className="owner-avatar-wrapper" title={`${name} - ${statusText}`} style={{ flex: 1, minWidth: 0 }}>
-          {avatarUrl ? (
-            <img src={avatarUrl} alt="" width={24} height={24} className="avatar-img" />
-          ) : (
-            <span
-              className="avatar-fallback"
-              style={{ background: colorForName(metadata.ownerAccountId) }}
-            >
-              {getInitials(name)}
-            </span>
-          )}
+          <img src={finalAvatarUrl} alt="" width={24} height={24} className="avatar-img" />
           <span className={`owner-name ${isDeactivated ? 'deactivated' : ''}`} style={{ maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {name}
           </span>

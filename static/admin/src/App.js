@@ -19,6 +19,7 @@ const fieldLabelStyle = { fontSize: 12, fontWeight: 600, color: '#42526E', margi
 function App() {
   const [spaceId, setSpaceId] = useState(null);
   const [config, setConfig] = useState(null);
+  const [unauthorized, setUnauthorized] = useState(false);
   const [newEmail, setNewEmail] = useState('');
   const [emailError, setEmailError] = useState(null);
   const [saveStatus, setSaveStatus] = useState(null); // null | 'saving' | 'saved' | 'error'
@@ -31,8 +32,36 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (spaceId) invoke('getAdminConfig', { spaceId }).then(setConfig);
+    if (spaceId) {
+      invoke('getAdminConfig', { spaceId })
+        .then(setConfig)
+        .catch((err) => {
+          if (err.message?.includes('Unauthorized')) {
+            setUnauthorized(true);
+          } else {
+            console.error('Lỗi khi fetch config:', err);
+          }
+        });
+    }
   }, [spaceId]);
+
+  if (unauthorized) {
+    return (
+      <div style={{
+        padding: 32,
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        color: '#DE350B',
+        backgroundColor: '#FFEBE6',
+        borderRadius: 4,
+        margin: 24,
+        border: '1px solid #FFBDAD',
+        fontSize: 14,
+        fontWeight: 500
+      }}>
+        ⚠️ Bạn không có quyền truy cập trang cài đặt. Chỉ Space Admin mới có quyền cấu hình SpaceHealth.
+      </div>
+    );
+  }
 
   if (!config) {
     return (

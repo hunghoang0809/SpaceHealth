@@ -1,4 +1,5 @@
 import { kvs, WhereConditions } from '@forge/kvs';
+import { isSpaceAdmin } from './permissions';
 
 export const DEFAULT_THRESHOLDS = { staleDays: 90, minWordCount: 50, duplicateSimilarity: 0.85, gracePeriodDays: 14 };
 // v0.6: thêm perAreaDigest (toggle gửi email riêng theo area) + areaRecipients (map
@@ -53,8 +54,14 @@ export async function listAllSpaceConfigs() {
 export async function getAdminConfig(req) {
   const { spaceId } = req.payload || {};
   const siteId = req.context?.cloudId;
+  const accountId = req.context?.accountId;
   if (!spaceId) throw new Error('getAdminConfig: thiếu spaceId trong payload');
   if (!siteId) throw new Error('getAdminConfig: thiếu cloudId trong context');
+
+  const adminCheck = await isSpaceAdmin(accountId, siteId, spaceId);
+  if (!adminCheck) {
+    throw new Error('Unauthorized');
+  }
 
   return getSpaceConfig(siteId, spaceId);
 }
@@ -64,8 +71,14 @@ export async function getAdminConfig(req) {
 export async function updateConfig(req) {
   const { spaceId, thresholds, digestConfig, areas } = req.payload || {};
   const siteId = req.context?.cloudId;
+  const accountId = req.context?.accountId;
   if (!spaceId) throw new Error('updateConfig: thiếu spaceId trong payload');
   if (!siteId) throw new Error('updateConfig: thiếu cloudId trong context');
+
+  const adminCheck = await isSpaceAdmin(accountId, siteId, spaceId);
+  if (!adminCheck) {
+    throw new Error('Unauthorized');
+  }
 
   const current = await getSpaceConfig(siteId, spaceId);
   const now = Date.now();
