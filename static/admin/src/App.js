@@ -7,11 +7,16 @@ import EmailChip from './components/EmailChip';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const inputStyle = {
-  padding: '6px 10px',
+  padding: '8px 12px',
   border: '1px solid #DFE1E6',
   borderRadius: 4,
-  fontSize: 14,
-  color: '#172B4D'
+  fontSize: 13,
+  color: '#172B4D',
+  boxSizing: 'border-box',
+  outline: 'none',
+  width: '100%',
+  transition: 'border-color 0.15s ease-in-out',
+  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
 };
 
 const fieldLabelStyle = { fontSize: 12, fontWeight: 600, color: '#42526E', marginBottom: 4, display: 'block' };
@@ -153,7 +158,7 @@ function App() {
       <header style={{ marginBottom: 24 }}>
         <h1 style={{ fontSize: 20, fontWeight: 600, margin: 0 }}>SpaceHealth Settings</h1>
         <p style={{ fontSize: 13, color: '#6B778C', margin: '4px 0 0' }}>
-          Cấu hình email digest hàng tuần, ngưỡng phát hiện issue và phân chia Area cho space này.
+          Cấu hình email digest hàng tuần và ngưỡng phát hiện issue cho space này.
         </p>
       </header>
 
@@ -244,94 +249,6 @@ function App() {
               onChange={(e) => updateThreshold('gracePeriodDays', Number(e.target.value))}
               style={{ ...inputStyle, width: '100%' }}
             />
-          </div>
-        </div>
-      </Card>
-
-      <Card title="Areas Boundaries" description="Phân chia các Area trong Space dựa trên cây phân cấp trang.">
-        {config.areas && config.areas.length > 0 ? (
-          <div style={{ marginBottom: 16 }}>
-            {config.areas.map((area, idx) => (
-              <div
-                key={idx}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '8px 12px',
-                  border: '1px solid #DFE1E6',
-                  borderRadius: 4,
-                  marginBottom: 8,
-                  background: '#FAFBFC'
-                }}
-              >
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: 14 }}>{area.name}</div>
-                  <div style={{ fontSize: 12, color: '#6B778C' }}>Root Page ID: {area.rootPageId}</div>
-                </div>
-                <button
-                  onClick={() => removeArea(idx)}
-                  style={{
-                    border: 'none',
-                    background: 'none',
-                    color: '#DE350B',
-                    cursor: 'pointer',
-                    fontSize: 13,
-                    fontWeight: 600
-                  }}
-                >
-                  Remove
-                </button>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div style={{ fontSize: 13, color: '#6B778C', marginBottom: 16 }}>
-            Chưa có Area nào được cấu hình.
-          </div>
-        )}
-
-        <div style={{ border: '1px dashed #DFE1E6', borderRadius: 4, padding: 12, background: '#FAFBFC' }}>
-          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>Add New Area</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div>
-              <span style={fieldLabelStyle}>Area Name</span>
-              <input
-                type="text"
-                placeholder="e.g. Engineering"
-                value={newAreaName}
-                onChange={(e) => setNewAreaName(e.target.value)}
-                style={{ ...inputStyle, width: '100%', boxSizing: 'border-box' }}
-              />
-            </div>
-            <div>
-              <span style={fieldLabelStyle}>Root Page ID</span>
-              <input
-                type="text"
-                placeholder="e.g. 12345678"
-                value={newAreaRootId}
-                onChange={(e) => setNewAreaRootId(e.target.value)}
-                style={{ ...inputStyle, width: '100%', boxSizing: 'border-box' }}
-              />
-            </div>
-            <button
-              onClick={addArea}
-              style={{
-                alignSelf: 'flex-start',
-                padding: '6px 14px',
-                border: '1px solid #DFE1E6',
-                borderRadius: 4,
-                background: '#FAFBFC',
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer',
-                marginTop: 4,
-                color: '#172B4D'
-              }}
-            >
-              Add Area
-            </button>
-            {areaError && <div style={{ color: '#DE350B', fontSize: 12, marginTop: 4 }}>{areaError}</div>}
           </div>
         </div>
       </Card>
